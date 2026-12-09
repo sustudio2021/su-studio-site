@@ -12,7 +12,7 @@ if(sourceNav){
  heading.append(title,close);
  const nav=document.createElement('nav');nav.className='mobile-nav-links';nav.setAttribute('aria-label','手機版主要導覽');
  const links=[...sourceNav.querySelectorAll('a')].map(a=>a.cloneNode(true));
- if(!links.some(a=>a.textContent.trim()==='HOME')){const home=document.createElement('a');home.href='/';home.textContent='HOME';links.unshift(home);}
+ if(!links.some(a=>a.textContent.trim()==='HOME')){const home=document.createElement('a');home.href='/';home.lang='en';home.textContent='HOME';links.unshift(home);}
  const currentPath=location.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';
  for(const link of links){
   const path=new URL(link.href).pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';

@@ -73,11 +73,11 @@ for (const file of htmlFiles) {
 }
 
 writeHtml("index.html", (html) => {
-  html = replaceMeta(html, brand.fullName, brand.description);
+  html = replaceMeta(html, brand.homeSeoTitle, brand.homeSeoDescription);
   html = html
     .replace(/aria-label="SU STUDIO"/, `aria-label="${escapeHtml(brand.name)}"`)
     .replace(/aria-label="SU STUDIO home"/, `aria-label="${escapeHtml(brand.name)} home"`)
-    .replace(/<h1><a href="index\.html" aria-label="[^"]*">[\s\S]*?<\/a><\/h1>/, `<h1><a href="index.html" aria-label="${escapeHtml(brand.name)} home">${escapeHtml(brand.name)}</a></h1>`)
+    .replace(/<h1><a href="\/" aria-label="[^"]*">[\s\S]*?<\/a><\/h1>/, `<h1><a href="/" aria-label="${escapeHtml(brand.name)} home">${escapeHtml(brand.name)}</a></h1>`)
     .replace(/<p>how things are seen<\/p>/, `<p>${escapeHtml(brand.concepts.image)}</p>`)
     .replace(/<p>what is not seen<\/p>/, `<p>${escapeHtml(brand.concepts.sound)}</p>`)
     .replace(/<p>structure<\/p>/, `<p>${escapeHtml(brand.concepts.design)}</p>`)

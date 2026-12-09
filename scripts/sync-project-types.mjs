@@ -42,7 +42,8 @@ const contentTypeLinks = (types) =>
     .join(" / ");
 
 const extractYearFromWork = (archive) => {
-  const pattern = new RegExp(`<a class="project-card" href="${archive}"[\\s\\S]*?<div class="archive-meta">\\s*<span>([\\s\\S]*?)<\\/span>`);
+  const archiveRoute = `/${archive.slice(0, -".html".length)}`;
+  const pattern = new RegExp(`<a class="project-card" href="${archiveRoute}"[\\s\\S]*?<div class="archive-meta">\\s*<span>([\\s\\S]*?)<\\/span>`);
   return workHtml.match(pattern)?.[1]?.replace(/<[^>]*>/g, "").trim() || "";
 };
 
@@ -105,7 +106,7 @@ work = work.replace(
   (card, categories) => {
     if (!/\b(?:youtube|shorts|podcast|project)\b/.test(categories)) return card;
 
-    const label = card.includes('href="kai.html"') ? "AI CHARACTER PROJECT" : workCategoryLabel(categories);
+    const label = card.includes('href="/kai"') ? "AI CHARACTER PROJECT" : workCategoryLabel(categories);
     return card.replace(
       /<span class="category">[\s\S]*?<\/span>/,
       `<span class="category">${escapeHtml(label)}</span>`,

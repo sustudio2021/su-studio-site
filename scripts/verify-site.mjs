@@ -6,6 +6,8 @@ const htmlFiles = readdirSync(root).filter((file) => extname(file) === ".html");
 const cleanUrlTargets = new Map(
   htmlFiles.map((file) => [`/${file.replace(/\.html$/, "")}`, file]),
 );
+cleanUrlTargets.set("/", "index.html");
+
 const localTargets = new Set([
   ...htmlFiles,
   "archive-style.css",
