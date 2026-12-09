@@ -4,6 +4,7 @@ const footer=`<footer class="site-footer" id="contact">
     <a class="site-footer-home" href="/" aria-label="SU STUDIO 首頁"><img src="/su-logo.png" alt="SU STUDIO" width="54"></a>
     <span class="site-footer-tagline">Image × Sound × Design</span>
   </div>
+  <a class="site-footer-policy" href="/privacy" lang="en">Privacy Policy</a>
 </footer>`;
 for(const file of readdirSync('.').filter(f=>f.endsWith('.html'))){
  let html=readFileSync(file,'utf8');

@@ -1,3 +1,5 @@
+import { analyticsAllowed } from "./site-consent.js";
+import { trackSiteEvent } from "./site-analytics.js";
 import { PRICING, SHOOT_CONFIGS, TRAVEL_REGIONS, YOUTUBE_PLANS, SERVICES, calculate, summary } from './estimate-pricing.js';
 const form=document.querySelector('#estimate-form'), fields=document.querySelector('#fields');
 const state={product:'youtube',production:'editOnly',service:'youtube',shootKind:'general',overtimeMinutes:0,hours:4,travel:'taichung',edit:'youtube',partnership:'none',quantity:1,duration:5,customDuration:5,rawYoutube:'unknown',tier:'basic',raw:'unknown',podcastType:'audio',recording:60,episodes:1,extras:0,subtitle:'none',finished:60,effects:false,shootExtra:false,specialRequest:''};
@@ -79,16 +81,54 @@ function renderResult(){const target=document.querySelector('#result');
  }catch(error){current=null;target.textContent=error.message;document.querySelector('#mobile-total').textContent='請確認填寫內容';document.querySelector('#copy').disabled=true;}
  document.querySelector('#copy-status').textContent='';document.querySelector('#fallback').hidden=true;
 }
+let estimateStarted = false;
+let estimateCompleted = false;
+
+function trackEstimateInteraction(userAction, serviceSelected = false) {
+ if (!userAction || !analyticsAllowed()) return;
+ const parameters = { service_type: state.product };
+ if (!estimateStarted) {
+  estimateStarted = true;
+  trackSiteEvent("estimate_start", parameters);
+ }
+ if (serviceSelected) trackSiteEvent("estimate_service_select", parameters);
+ // The calculator displays a reference total or known subtotal when it has priced items.
+ if (!estimateCompleted && current && !current.needsQuote && Number.isFinite(current.total) && current.total > 0) {
+  estimateCompleted = true;
+  trackSiteEvent("estimate_complete", parameters);
+ }
+}
+
 form.addEventListener('submit',event=>event.preventDefault());
-form.addEventListener('change',event=>{const t=event.target;if(!t.name)return;state[t.name]=t.type==='checkbox'?t.checked:t.type==='number'?Number(t.value):t.value;
+function updateSelection(t, userAction) {if(!t.name)return;state[t.name]=t.type==='checkbox'?t.checked:t.type==='number'?Number(t.value):t.value;
  if(t.name==='hours')state.hours=Number(t.value);
  if(['product','production','shootKindOnly','bundleKind'].includes(t.name)){syncService();if(t.name==='product'){state.bundleKind=state.product==='podcast'?'podcast':'general';state.overtimeMinutes=0;state.partnership='none';state.production='editOnly';state.shootExtra=false;state.specialRequest='';state.effects=false;state.quantity=1;state.podcastType='audio';state.finished=60;state.customDuration=5;state.shootKindOnly='general';state.episodes=1;state.recording=60;state.extras=0;state.subtitle='none';state.raw='unknown';state.rawYoutube='unknown';state.hours=4;state.travel='taichung';state.tier='basic';syncService();resetDuration();form.elements.effects.checked=false;document.querySelector('#selection-status').textContent='已切換內容類型，製作方式、數量與加購選項已重設，請重新確認需求。';}}
  if(['product','production','shootKindOnly','bundleKind','podcastType','subtitle','duration','shootExtra'].includes(t.name))renderFields();
  if(t.name==='tier'){for(const radio of fields.querySelectorAll('[name=tier]'))radio.closest('label').querySelector('b').textContent=radio.checked?'已選擇':'選擇此方案';}
  renderResult();
+ trackEstimateInteraction(userAction, t.name === "product");
+}
+form.addEventListener("change", event => updateSelection(event.target, event.isTrusted));
+form.addEventListener("click", event => {
+ const product = event.target;
+ // Clicking the already selected product is intentional but does not emit change.
+ if (product.name === "product" && product.value === state.product) {
+  trackEstimateInteraction(event.isTrusted, true);
+ }
 });
-form.addEventListener('input',event=>{if(event.target.name==='specialRequest'){state.specialRequest=event.target.value;renderResult();}if(event.target.type==='number'){state[event.target.name]=event.target.value===''?NaN:Number(event.target.value);renderResult();}});
-document.querySelector('#copy').addEventListener('click',async()=>{if(!current)return;const text=summary(state,current);try{await navigator.clipboard.writeText(text);document.querySelector('#copy-status').textContent='已複製！可到 LINE 貼上摘要。';}catch{document.querySelector('#fallback').hidden=false;const area=document.querySelector('#summary-text');area.value=text;area.focus();area.select();document.querySelector('#copy-status').textContent='瀏覽器無法自動複製，請手動複製下方摘要。';}});
+form.addEventListener("input", event => {
+ const field = event.target;
+ if (field.name === "specialRequest") {
+  state.specialRequest = field.value;
+ } else if (field.type === "number") {
+  state[field.name] = field.value === "" ? NaN : Number(field.value);
+ } else {
+  return;
+ }
+ renderResult();
+ trackEstimateInteraction(event.isTrusted);
+});
+document.querySelector('#copy').addEventListener('click',async event=>{if(!current)return;const serviceType=state.product;const text=summary(state,current);try{await navigator.clipboard.writeText(text);document.querySelector('#copy-status').textContent='已複製！可到 LINE 貼上摘要。';if(event.isTrusted)trackSiteEvent('estimate_copy',{service_type:serviceType,link_location:'estimate_summary'});}catch{document.querySelector('#fallback').hidden=false;const area=document.querySelector('#summary-text');area.value=text;area.focus();area.select();document.querySelector('#copy-status').textContent='瀏覽器無法自動複製，請手動複製下方摘要。';}});
 renderFields();renderResult();
 
 // Styled listbox layered over a native select; native control remains the fallback.
@@ -110,7 +150,7 @@ function enhanceSelects(){
    closeMenu();const menu=document.createElement('div');menu.className='glass-menu';menu.role='listbox';menu.setAttribute('aria-label',title);
    let options=[];
    for(const option of native.options){const item=document.createElement('button');item.type='button';item.role='option';item.className='glass-option';item.textContent=option.textContent;item.setAttribute('aria-selected',String(option.selected));item.tabIndex=-1;
-    item.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();native.value=option.value;button.textContent=option.textContent;button.setAttribute('aria-label',`${title}：${option.textContent}`);closeMenu();native.dispatchEvent(new Event('change',{bubbles:true}));const replacement=fields.querySelector(`select[name="${native.name}"]`);replacement?.nextElementSibling?.querySelector('button')?.focus();});menu.append(item);options.push(item);}
+    item.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();native.value=option.value;button.textContent=option.textContent;button.setAttribute('aria-label',`${title}：${option.textContent}`);closeMenu();updateSelection(native, event.isTrusted);const replacement=fields.querySelector(`select[name="${native.name}"]`);replacement?.nextElementSibling?.querySelector('button')?.focus();});menu.append(item);options.push(item);}
    wrapper.append(menu);openMenu={button,menu};button.setAttribute('aria-expanded','true');
    const rect=button.getBoundingClientRect();const needed=Math.min(menu.scrollHeight,310);const below=window.innerHeight-rect.bottom-16;const above=rect.top-16;const up=below<needed&&above>below;menu.classList.toggle('opens-up',up);menu.style.maxHeight=`${Math.max(80,Math.min(310,up?above:below))}px`;
    const selected=Math.max(0,native.selectedIndex);options[selected]?.focus();

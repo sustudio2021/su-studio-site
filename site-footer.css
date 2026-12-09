@@ -6,3 +6,17 @@ footer.site-footer{position:relative;display:block;clear:both;width:100%;max-wid
 .site-footer .site-footer-home:hover img{opacity:1}.site-footer .site-footer-home:focus-visible{outline:2px solid #d2dfae;outline-offset:7px}
 .site-footer .site-footer-tagline{display:block;font-size:11px;font-weight:400;letter-spacing:.08em;color:rgba(242,244,239,.6)}
 @media(max-width:720px){footer.site-footer{padding:36px 20px}.site-footer .site-footer-inner{gap:20px}}
+.site-footer .site-footer-policy{display:block;width:fit-content;margin:8px max(0px,calc((100% - 1120px)/2)) 0 auto;color:inherit;font-size:10px;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-decoration:none}
+.site-footer .site-footer-policy:hover,.site-footer .site-footer-policy:focus-visible{color:#f2f4ef;text-decoration:underline;text-underline-offset:.24em}
+.site-footer .site-footer-consent{display:block;width:fit-content;margin:8px max(0px,calc((100% - 1120px)/2)) 0 auto;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:10px;letter-spacing:inherit;cursor:pointer}
+.site-footer .site-footer-consent:hover,.site-footer .site-footer-consent:focus-visible{color:#f2f4ef;text-decoration:underline;text-underline-offset:.24em}
+.site-consent-panel{position:fixed;z-index:15;inset:auto 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:14px clamp(20px,6vw,88px);border-top:1px solid rgba(242,244,239,.2);background:#010203;color:#f2f4ef;font:400 13px/1.6 Inter,Helvetica,"PingFang TC","Microsoft JhengHei",sans-serif}
+.site-consent-panel[hidden]{display:none}
+.site-consent-panel h2{margin:0;font:inherit;font-weight:600}
+.site-consent-panel p{margin:2px 0 0;color:rgba(242,244,239,.76)}
+.site-consent-panel a{color:inherit;text-decoration:underline;text-underline-offset:.2em}
+.site-consent-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:100%;flex-shrink:0}
+.site-consent-actions button{min-width:0;min-height:44px;padding:6px 12px;border:1px solid rgba(210,223,174,.45);border-radius:999px;background:rgba(210,223,174,.06);color:#e3edc9;font:inherit;text-align:center;cursor:pointer}
+.site-consent-actions button:hover,.site-consent-actions button:focus-visible{border-color:#d2dfae;background:rgba(210,223,174,.14)}
+@media(max-width:600px){.site-consent-actions{width:100%}}
+.site-consent-panel :focus-visible,.site-footer .site-footer-consent:focus-visible{outline:2px solid #d2dfae;outline-offset:3px}

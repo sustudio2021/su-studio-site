@@ -1,3 +1,5 @@
+import "./site-analytics.js";
+
 // Shared mobile navigation. Desktop links and no-JavaScript navigation stay available.
 const sourceNav=document.querySelector('nav.site-nav');
 if(sourceNav){
