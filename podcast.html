@@ -24,15 +24,75 @@
     <meta name="twitter:image" content="https://sustudio2021.com/og-cover.jpg" />
     <meta name="keywords" content="Podcast 錄製, Podcast 製作, Video Podcast, Podcast 剪輯, Podcast 拍攝, 台中 Podcast" />
     <script type="application/ld+json">
-{
+      {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "好述設計影像工作室",
-        "alternateName": "SU STUDIO",
-        "url": "https://sustudio2021.com",
-        "email": "sustudio2021@gmail.com",
-        "sameAs": []
-}
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://sustudio2021.com/#organization",
+            "name": "好述設計影像工作室",
+            "alternateName": "SU STUDIO",
+            "url": "https://sustudio2021.com/",
+            "logo": "https://sustudio2021.com/su-logo.png",
+            "email": "sustudio2021@gmail.com",
+            "telephone": "+886967266126",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "台中",
+              "addressCountry": "TW"
+            },
+            "areaServed": {
+              "@type": "Country",
+              "name": "台灣"
+            },
+            "sameAs": [
+              "https://www.instagram.com/susustudio2021/"
+            ]
+          },
+          {
+            "@type": "Service",
+            "@id": "https://sustudio2021.com/podcast#mobile-recording",
+            "url": "https://sustudio2021.com/podcast",
+            "name": "行動式 Podcast 錄製",
+            "description": "攜帶錄製設備到場，依工作空間、店鋪、展覽或戶外場域安排單人錄製與多人對談收音。",
+            "provider": {
+              "@id": "https://sustudio2021.com/#organization"
+            },
+            "areaServed": {
+              "@type": "Country",
+              "name": "台灣"
+            }
+          },
+          {
+            "@type": "Service",
+            "@id": "https://sustudio2021.com/podcast#video-podcast",
+            "url": "https://sustudio2021.com/podcast",
+            "name": "Video Podcast 製作",
+            "description": "提供 Video Podcast 現場拍攝及人物對談紀錄，可依需求延伸為 YouTube 或 Reels 內容。",
+            "provider": {
+              "@id": "https://sustudio2021.com/#organization"
+            },
+            "areaServed": {
+              "@type": "Country",
+              "name": "台灣"
+            }
+          },
+          {
+            "@type": "Service",
+            "@id": "https://sustudio2021.com/podcast#podcast-post-production",
+            "url": "https://sustudio2021.com/podcast",
+            "name": "Podcast 後期製作",
+            "description": "提供錄音整理、Podcast 剪輯及 Video Podcast 影像後期製作。",
+            "provider": {
+              "@id": "https://sustudio2021.com/#organization"
+            },
+            "areaServed": {
+              "@type": "Country",
+              "name": "台灣"
+            }
+          }
+        ]
+      }
     </script>
     <style>
       :root {

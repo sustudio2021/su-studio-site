@@ -24,19 +24,50 @@ const escapeHtml = (value) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const organizationSchema = JSON.stringify(
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: brand.chineseName,
-    alternateName: brand.name,
-    url: brand.contact.website,
-    email: brand.contact.email,
-    sameAs: [],
+const schemaContext = "https://schema.org";
+const website = new URL("/", brand.contact.website).href;
+const areaServed = { "@type": "Country", name: brand.serviceCountry };
+
+const organization = {
+  "@type": "Organization",
+  "@id": `${website}#organization`,
+  name: brand.chineseName,
+  alternateName: brand.name,
+  url: website,
+  logo: new URL("su-logo.png", website).href,
+  email: brand.contact.email,
+  telephone: brand.contact.telephone,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: brand.location,
+    addressCountry: brand.countryCode,
   },
-  null,
-  8,
-);
+  areaServed,
+  sameAs: [brand.contact.instagram],
+};
+
+function schemaForPage(file) {
+  const page = file.slice(0, -".html".length);
+  const services = brand.servicesByPage[page];
+  if (!services) return { "@context": schemaContext, ...organization };
+
+  const url = new URL(page, website).href;
+  return {
+    "@context": schemaContext,
+    "@graph": [
+      organization,
+      ...services.map(({ id, name, description }) => ({
+        "@type": "Service",
+        "@id": `${url}#${id}`,
+        url,
+        name,
+        description,
+        provider: { "@id": organization["@id"] },
+        areaServed,
+      })),
+    ],
+  };
+}
 
 const replaceMeta = (html, title, description) => {
   const safeTitle = escapeHtml(title);
@@ -52,10 +83,26 @@ const replaceMeta = (html, title, description) => {
     .replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${safeDescription}" />`);
 };
 
-const replaceSchema = (html) =>
+const replaceSchema = (html, file) =>
   html.replace(
-    /<script type="application\/ld\+json">\s*[\s\S]*?\s*<\/script>/,
-    `<script type="application/ld+json">\n${organizationSchema}\n    </script>`,
+    /<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g,
+    (script, json) => {
+      const schema = JSON.parse(json);
+      const nodes = schema["@graph"] ?? [schema];
+      const ownsOrganization = nodes.some((node) =>
+        node["@type"] === "Organization" &&
+        (node["@id"] === organization["@id"] || node.name === brand.chineseName)
+      );
+      if (!ownsOrganization) return script;
+
+      const indentation = "      ";
+      const markup = JSON.stringify(schemaForPage(file), null, 2)
+        .replace(/</g, "\\u003c")
+        .split("\n")
+        .map((line) => indentation + line)
+        .join("\n");
+      return `<script type="application/ld+json">\n${markup}\n    </script>`;
+    },
   );
 
 const conceptLine = brand.interests.join(" × ");
@@ -69,7 +116,7 @@ const writeHtml = (file, transform) => {
 };
 
 for (const file of htmlFiles) {
-  writeHtml(file, replaceSchema);
+  writeHtml(file, (html) => replaceSchema(html, file));
 }
 
 writeHtml("index.html", (html) => {
@@ -96,7 +143,7 @@ writeHtml("about.html", (html) => {
     .replace(/<img class="studio-logo" src="su-logo\.png" alt="[^"]*" \/>/, `<img class="studio-logo" src="su-logo.png" alt="${escapeHtml(brand.name)}" />`)
     .replace(/<span>SU STUDIO<\/span>/, `<span>${escapeHtml(brand.name)}</span>`)
     .replace(/<span>Based in [^<]*<\/span>/, `<span>Based in ${escapeHtml(brand.location)}</span>`)
-    .replace(/\n\s*<p class="brand-description" lang="zh-Hant">[\s\S]*?<\/p>\n/, "\n")
+    .replace(/(<p class="brand-description" lang="zh-Hant">)[\s\S]*?(<\/p>)/, (_, open, close) => open + escapeHtml(brand.aboutDescription) + close)
     .replace(/<a href="mailto:[^"]*">[^<]*<\/a>/, `<a href="mailto:${escapeHtml(brand.contact.email)}">${escapeHtml(brand.contact.email)}</a>`);
   return html;
 });
